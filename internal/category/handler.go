@@ -2,7 +2,13 @@ package category
 
 import (
 	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
 	"net/http"
+	"simple-project/internal/category/dto"
+	"simple-project/internal/helpers"
+	"simple-project/internal/validators"
 	"strconv"
 )
 
@@ -68,6 +74,80 @@ func (h *Handler) GetCategory(w http.ResponseWriter, r *http.Request) {
 		Data:    category,
 	})
 	return
+}
+
+func (h *Handler) CreateCategory(w http.ResponseWriter, r *http.Request) {
+	var req dto.CreateCategoryRequest
+
+	// Decode JSON
+	//if err := helpers.ParseJson(w, r, &req); err != nil {
+	//	fmt.Println("Invalid request body", err)
+	//	//http.Error(w, "Invalid request body", http.StatusBadRequest)
+	//	w.Header().Set("Content-Type", "application/json")
+	//	http.Error(w, err.Error(), http.StatusBadRequest)
+	//	return
+	//}
+	// Decode JSON & Validate JSON data
+	err := helpers.ParseJson(w, r, &req)
+	fmt.Println("er", err)
+	if err != nil {
+		var typeErr *json.UnmarshalTypeError
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusBadRequest)
+		if errors.Is(err, io.EOF) {
+			json.NewEncoder(w).Encode(map[string]interface{}{
+				"status":  0,
+				"message": "Validation Error",
+				"errors": map[string]string{
+					"body": "Request body is required",
+				},
+			})
+			return
+		}
+		if errors.As(err, &typeErr) {
+			json.NewEncoder(w).Encode(map[string]interface{}{
+				"status":  0,
+				"message": "Invalid request body",
+				"errors": map[string]string{
+					typeErr.Field: fmt.Sprintf(
+						"Expected %s but received %s",
+						typeErr.Type,
+						typeErr.Value,
+					),
+				},
+			})
+			return
+		}
+		json.NewEncoder(w).Encode(map[string]interface{}{
+			"status":  0,
+			"message": "Invalid request body",
+			"errors": map[string]string{
+				//"body": err.Error(),
+				"body": "Invalid json format",
+			},
+		})
+		return
+	}
+
+	// Validate Request
+	if err := validators.ValidateStruct(req); err != nil {
+		errors := validators.FormatValidationErrors(err)
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusUnprocessableEntity)
+		json.NewEncoder(w).Encode(map[string]interface{}{
+			"status":  0,
+			"message": "Validation Error",
+			//"errors":  err.Error(),
+			"errors": errors,
+		})
+		return
+	}
+
+	json.NewEncoder(w).Encode(map[string]interface{}{
+		"status":  1,
+		"message": "Category Created",
+		"data":    req,
+	})
 }
 
 func writeJSON(w http.ResponseWriter, status int, data any) {

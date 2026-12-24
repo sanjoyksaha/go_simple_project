@@ -36,6 +36,7 @@ func Setup(db *sqlx.DB) *http.ServeMux {
 
 	mux.HandleFunc("GET /categories", categoryHandler.CategoryList)
 	mux.HandleFunc("GET /category/{id}", categoryHandler.GetCategory)
+	mux.HandleFunc("POST /createcategory", categoryHandler.CreateCategory)
 
 	return mux
 }
