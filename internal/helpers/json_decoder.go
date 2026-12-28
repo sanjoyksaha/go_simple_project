@@ -3,6 +3,7 @@ package helpers
 import (
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io"
 	"net/http"
 )
@@ -14,6 +15,7 @@ func ParseJson(w http.ResponseWriter, r *http.Request, v interface{}) error {
 	decoder.DisallowUnknownFields()
 	//return decoder.Decode(v)
 	if err := decoder.Decode(v); err != nil {
+		fmt.Println("err", err)
 		return err
 	}
 
@@ -21,6 +23,7 @@ func ParseJson(w http.ResponseWriter, r *http.Request, v interface{}) error {
 		if err == nil {
 			return errors.New("request must contain only one JSON value")
 		}
+		fmt.Println("err", err)
 		return err
 	}
 

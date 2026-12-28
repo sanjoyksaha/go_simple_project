@@ -1,9 +1,9 @@
 package router
 
 import (
-	"net/http"
 	"simple-project/internal/category"
 
+	"github.com/gin-gonic/gin"
 	"github.com/jmoiron/sqlx"
 )
 
@@ -19,24 +19,38 @@ type User struct {
 	Age  int    `json:"age"`
 }
 
-func Setup(db *sqlx.DB) *http.ServeMux {
-	mux := http.NewServeMux()
+//func Setup(db *sqlx.DB) *http.ServeMux {
+//	mux := http.NewServeMux()
+//
+//	//userRepo := user.NewStaticRepository()
+//	//userService := user.NewService(userRepo)
+//	//userHandler := user.NewHandler(userService)
+//	//
+//	//mux.HandleFunc("GET /getalluser", userHandler.GetAllUser)
+//	//mux.HandleFunc("GET /getuser/{id}", userHandler.GetUserById)
+//	//mux.HandleFunc("POST /create", userHandler.CreateUser)
+//
+//	categoryRepository := category.NewCategoryRepository(db)
+//	categoryService := category.NewCategoryService(categoryRepository)
+//	categoryHandler := category.NewCategoryHandler(categoryService)
+//
+//	mux.HandleFunc("GET /categories", categoryHandler.CategoryList)
+//	mux.HandleFunc("GET /category/{id}", categoryHandler.GetCategory)
+//	mux.HandleFunc("POST /createcategory", categoryHandler.CreateCategory)
+//
+//	return mux
+//}
 
-	//userRepo := user.NewStaticRepository()
-	//userService := user.NewService(userRepo)
-	//userHandler := user.NewHandler(userService)
-	//
-	//mux.HandleFunc("GET /getalluser", userHandler.GetAllUser)
-	//mux.HandleFunc("GET /getuser/{id}", userHandler.GetUserById)
-	//mux.HandleFunc("POST /create", userHandler.CreateUser)
+func Setup(db *sqlx.DB) *gin.Engine {
+	r := gin.Default()
 
 	categoryRepository := category.NewCategoryRepository(db)
 	categoryService := category.NewCategoryService(categoryRepository)
 	categoryHandler := category.NewCategoryHandler(categoryService)
 
-	mux.HandleFunc("GET /categories", categoryHandler.CategoryList)
-	mux.HandleFunc("GET /category/{id}", categoryHandler.GetCategory)
-	mux.HandleFunc("POST /createcategory", categoryHandler.CreateCategory)
+	//r.GET("/categories", categoryHandler.CategoryList)
+	//r.GET("/category/{id}", categoryHandler.GetCategory)
+	r.POST("/createcategory", categoryHandler.CreateCategoryV1)
 
-	return mux
+	return r
 }

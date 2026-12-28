@@ -8,8 +8,12 @@ import (
 	"net/http"
 	"simple-project/internal/category/dto"
 	"simple-project/internal/helpers"
+	"simple-project/internal/validation"
 	"simple-project/internal/validators"
+
 	"strconv"
+
+	"github.com/gin-gonic/gin"
 )
 
 type Response struct {
@@ -92,6 +96,7 @@ func (h *Handler) CreateCategory(w http.ResponseWriter, r *http.Request) {
 	fmt.Println("er", err)
 	if err != nil {
 		var typeErr *json.UnmarshalTypeError
+		fmt.Println("typeErr", typeErr)
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusBadRequest)
 		if errors.Is(err, io.EOF) {
@@ -147,6 +152,29 @@ func (h *Handler) CreateCategory(w http.ResponseWriter, r *http.Request) {
 		"status":  1,
 		"message": "Category Created",
 		"data":    req,
+	})
+}
+
+func (h *Handler) CreateCategoryV1(c *gin.Context) {
+	var req dto.CreateCategoryRequest
+
+	if err := validation.BindJSON(c, &req); err != nil {
+		respondBadRequest(c, err.Message, err.Details)
+		return
+	}
+
+	c.JSON(http.StatusOK, gin.H{
+		"status":  1,
+		"message": "Category Created",
+		"data":    req,
+	})
+}
+
+func respondBadRequest(c *gin.Context, message string, details any) {
+	c.JSON(http.StatusBadRequest, gin.H{
+		"status":  0,
+		"message": message,
+		"errors":  details,
 	})
 }
 
