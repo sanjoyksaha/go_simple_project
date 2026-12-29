@@ -27,14 +27,20 @@ func (r *Repository) FindAll(ctx context.Context) ([]dto.CategoryListResponse, e
 	return categories, err
 }
 
-func (r *Repository) Create(ctx context.Context, category Category) error {
-	_, err := r.db.ExecContext(ctx,
+func (r *Repository) Create(ctx context.Context, category Category) (int, error) {
+	result, err := r.db.ExecContext(ctx,
 		`INSERT INTO categories (name, description, status, created_at) VALUES (?, ?, ?, ?)`,
 		category.Name, category.Description, category.Status, time.Now())
 	if err != nil {
-		return err
+		return 0, err
 	}
-	return nil
+
+	insertedID, err := result.LastInsertId()
+	if err != nil {
+		return 0, err
+	}
+
+	return int(insertedID), nil
 }
 
 func (r *Repository) FindById(ctx context.Context, id uint64) (dto.CategoryResponse, error) {

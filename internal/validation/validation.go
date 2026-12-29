@@ -11,7 +11,6 @@ import (
 
 	"github.com/gin-gonic/gin"
 	"github.com/go-playground/validator/v10"
-	"simple-project/internal/validators"
 )
 
 // Error contains a validation failure suitable for an API response.
@@ -43,7 +42,8 @@ func Validate(context *gin.Context, request any) *Error {
 		if errors.As(err, &validationErrors) {
 			return &Error{
 				Message: "Validation Error",
-				Details: validators.FormatValidationErrors(validationErrors),
+				// Details: validators.FormatValidationErrors(validationErrors),
+				Details: formatValidationErrors(validationErrors),
 			}
 		}
 		return &Error{Message: "Validation failed", Details: err.Error()}
@@ -93,4 +93,37 @@ func validateTypes(body []byte, model any) (map[string]string, error) {
 	}
 
 	return typeErrors, nil
+}
+
+func formatValidationErrors(err error) map[string]string {
+	errors := make(map[string]string)
+
+	if validationError, ok := err.(validator.ValidationErrors); ok {
+		for _, fieldErr := range validationError {
+			fieldName := strings.ToLower(fieldErr.Field())
+			switch fieldErr.Tag() {
+			case "required":
+				errors[fieldName] = fieldErr.Field() + " is required"
+			case "min":
+				errors[fieldName] = fieldErr.Field() + " must be at least " + fieldErr.Param() + " characters"
+			case "max":
+				errors[fieldName] = fieldErr.Field() + " must be at most " + fieldErr.Param() + " characters"
+			case "email":
+				errors[fieldName] = fieldErr.Field() + " must be a valid email address"
+			case "url":
+				errors[fieldName] = fieldErr.Field() + " must be a valid URL"
+			case "gt":
+				errors[fieldName] = fieldErr.Field() + " must be greater than " + fieldErr.Param()
+			case "gte":
+				errors[fieldName] = fieldErr.Field() + " must be greater than or equal to " + fieldErr.Param()
+			case "lt":
+				errors[fieldName] = fieldErr.Field() + " must be less than " + fieldErr.Param()
+			case "lte":
+				errors[fieldName] = fieldErr.Field() + " must be less than or equal to " + fieldErr.Param()
+			default:
+				errors[fieldName] = fieldErr.Field() + " is invalid"
+			}
+		}
+	}
+	return errors
 }

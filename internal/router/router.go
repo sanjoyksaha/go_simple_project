@@ -48,9 +48,9 @@ func Setup(db *sqlx.DB) *gin.Engine {
 	categoryService := category.NewCategoryService(categoryRepository)
 	categoryHandler := category.NewCategoryHandler(categoryService)
 
-	//r.GET("/categories", categoryHandler.CategoryList)
-	//r.GET("/category/{id}", categoryHandler.GetCategory)
-	r.POST("/createcategory", categoryHandler.CreateCategoryV1)
+	r.GET("/categories", categoryHandler.CategoryList)
+	r.GET("/category/:id", categoryHandler.GetCategory)
+	r.POST("/createcategory", categoryHandler.CreateCategory)
 
 	return r
 }
